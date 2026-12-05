@@ -21,6 +21,8 @@ export default function RootLayout() {
         <Stack.Screen name="favorites" options={{ title: 'Favorites' }} />
         <Stack.Screen name="pokemon/[id]" options={{ title: '' }} />
         <Stack.Screen name="move/[name]" options={{ title: '' }} />
+        <Stack.Screen name="learn/index" options={{ title: 'How to play' }} />
+        <Stack.Screen name="learn/[lesson]" options={{ title: '' }} />
       </Stack>
     </>
   );
