@@ -13,6 +13,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
+import LearnBanner from '@/components/LearnBanner';
 import ListFilters from '@/components/ListFilters';
 import PokemonCard, { CARD_HEIGHT } from '@/components/PokemonCard';
 import { ErrorView, Loading } from '@/components/Status';
@@ -122,6 +123,7 @@ export default function PokemonList() {
   return (
     <View style={styles.container}>
       <View style={styles.searchBar}>
+        <LearnBanner width={contentWidth} />
         <TextInput
           value={query}
           onChangeText={onChangeQuery}
