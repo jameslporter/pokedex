@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { LessonBlock, QuizCard } from '@/components/tutorial/LessonBlocks';
-import { findLesson, isQuiz, LESSONS } from '@/lib/tutorial/lessons';
+import { findLesson, isQuiz } from '@/lib/tutorial/lessons';
 import { markLessonComplete } from '@/lib/tutorial/progress';
 
 export default function LessonScreen() {
@@ -13,7 +13,7 @@ export default function LessonScreen() {
   return found ? <Lesson key={found.lesson.id} {...found} /> : <NotFound />;
 }
 
-function Lesson({ lesson, index, next }: NonNullable<ReturnType<typeof findLesson>>) {
+function Lesson({ lesson, index, track, next }: NonNullable<ReturnType<typeof findLesson>>) {
   const [stepIndex, setStepIndex] = useState(0);
   const [solved, setSolved] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
@@ -44,7 +44,9 @@ function Lesson({ lesson, index, next }: NonNullable<ReturnType<typeof findLesso
           <Text style={styles.finishedText}>
             {next
               ? `Next up: ${next.title}.`
-              : `You’ve finished all ${LESSONS.length} lessons. Time to start your own adventure!`}
+              : track.id === 'cards'
+                ? `You’ve finished all ${track.lessons.length} card game lessons. Time to shuffle up and play!`
+                : `You’ve finished all ${track.lessons.length} video game lessons. Time to start your own adventure!`}
           </Text>
           {next ? (
             <PrimaryButton
@@ -60,7 +62,7 @@ function Lesson({ lesson, index, next }: NonNullable<ReturnType<typeof findLesso
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: `Lesson ${index + 1}` }} />
+      <Stack.Screen options={{ title: `${track.id === 'cards' ? 'Card game · ' : ''}Lesson ${index + 1}` }} />
       <View style={styles.dots} accessibilityLabel={`Step ${stepIndex + 1} of ${lesson.steps.length}`}>
         {lesson.steps.map((_, i) => (
           <View key={i} style={[styles.dot, i <= stepIndex && styles.dotOn]} />

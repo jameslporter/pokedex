@@ -1,6 +1,9 @@
-// The "How to play" tutorial: short lessons on the core ideas of the main-series games.
+// The "How to play" tutorial: short lessons on the core ideas of the main-series games,
+// plus a second track on the card game (see cardLessons.ts).
 // Each lesson is a few steps; a step is a list of blocks, or a quiz question.
 // Examples point at real Pokémon and moves so players can open them in the app.
+
+import { CARD_LESSONS } from './cardLessons';
 
 export type Block =
   | { kind: 'text'; text: string }
@@ -26,8 +29,11 @@ export type Quiz = {
 
 export type Step = { title: string; blocks: Block[] } | { title: string; quiz: Quiz };
 
+export type TrackId = 'games' | 'cards';
+
 export type Lesson = {
   id: string;
+  track: TrackId;
   title: string;
   icon: string;
   summary: string;
@@ -36,9 +42,10 @@ export type Lesson = {
 
 export const isQuiz = (step: Step): step is { title: string; quiz: Quiz } => 'quiz' in step;
 
-export const LESSONS: Lesson[] = [
+const GAME_LESSONS: Lesson[] = [
   {
     id: 'basics',
+    track: 'games',
     title: 'What is a Pokémon game?',
     icon: '🎒',
     summary: 'Your goal, your team, and how an adventure is laid out.',
@@ -96,6 +103,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'types',
+    track: 'games',
     title: 'Types and matchups',
     icon: '🔥',
     summary: 'Why Water beats Fire, and how two types stack.',
@@ -190,6 +198,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'stats',
+    track: 'games',
     title: 'Stats',
     icon: '📊',
     summary: 'The six numbers that decide who hits harder and who moves first.',
@@ -240,6 +249,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'moves',
+    track: 'games',
     title: 'Moves',
     icon: '⚡',
     summary: 'Power, accuracy, PP, and the three kinds of move.',
@@ -294,6 +304,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'battles',
+    track: 'games',
     title: 'How a battle works',
     icon: '⚔️',
     summary: 'Turns, turn order, fainting, switching, and status conditions.',
@@ -361,6 +372,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'catching',
+    track: 'games',
     title: 'Catching and your team',
     icon: '🎯',
     summary: 'How to catch Pokémon and build a balanced team.',
@@ -432,6 +444,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'evolution',
+    track: 'games',
     title: 'Levels and evolution',
     icon: '✨',
     summary: 'Experience, levels, and the many ways Pokémon evolve.',
@@ -480,6 +493,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'strategy',
+    track: 'games',
     title: 'Putting it all together',
     icon: '🏆',
     summary: 'Simple habits that win battles.',
@@ -528,7 +542,30 @@ export const LESSONS: Lesson[] = [
   },
 ];
 
+export type Track = { id: TrackId; title: string; summary: string; lessons: Lesson[] };
+
+export const TRACKS: Track[] = [
+  {
+    id: 'games',
+    title: 'The video games',
+    summary: 'The ideas behind every main Pokémon game: types, stats, moves and battles.',
+    lessons: GAME_LESSONS,
+  },
+  {
+    id: 'cards',
+    title: 'The card game',
+    summary: 'How to play a two-player game of the Pokémon Trading Card Game.',
+    lessons: CARD_LESSONS,
+  },
+];
+
+export const LESSONS: Lesson[] = TRACKS.flatMap((t) => t.lessons);
+
+// A lesson, its track, and the next lesson in the same track (null at the end of a track).
 export function findLesson(id: string) {
-  const index = LESSONS.findIndex((l) => l.id === id);
-  return index === -1 ? null : { lesson: LESSONS[index], index, next: LESSONS[index + 1] ?? null };
+  for (const track of TRACKS) {
+    const index = track.lessons.findIndex((l) => l.id === id);
+    if (index !== -1) return { lesson: track.lessons[index], index, track, next: track.lessons[index + 1] ?? null };
+  }
+  return null;
 }
