@@ -1,8 +1,8 @@
 import type { Lesson } from './lessons';
 
 // The card game track of the "How to play" tutorial: the basics of a two-player game of the
-// Pokémon Trading Card Game. Written in our own words from the standard rules; the quick-start
-// rulebook can simplify some of them (deck size, for example), so lessons note where that happens.
+// Pokémon Trading Card Game. Written in our own words and checked against the official
+// Pokémon Trading Card Game Rules booklet (Scarlet & Violet era).
 export const CARD_LESSONS: Lesson[] = [
   {
     id: 'tcg-setup',
@@ -16,7 +16,7 @@ export const CARD_LESSONS: Lesson[] = [
         blocks: [
           {
             kind: 'text',
-            text: 'In the Pokémon Trading Card Game, two players each bring their own deck. A full deck has exactly 60 cards, and you may include no more than four copies of any one card, apart from basic Energy.',
+            text: 'In the Pokémon Trading Card Game, two players each bring their own deck. A deck has exactly 60 cards, and you may include no more than four copies of any one card, apart from basic Energy.',
           },
           {
             kind: 'text',
@@ -24,7 +24,7 @@ export const CARD_LESSONS: Lesson[] = [
           },
           {
             kind: 'tip',
-            text: 'Starter decks and the quick-start rules can use smaller decks so a first game goes faster.',
+            text: 'New to the game? A ready-made 60-card deck, such as an ex Battle Deck, is the easiest way to start.',
           },
         ],
       },
@@ -34,11 +34,12 @@ export const CARD_LESSONS: Lesson[] = [
           {
             kind: 'bullets',
             items: [
+              { label: 'Flip a coin', text: 'The winner of the flip decides which player goes first.' },
               { label: 'Shuffle and draw', text: 'Each player shuffles and draws 7 cards.' },
               { label: 'Pick an Active', text: 'Put one Basic Pokémon face down as your Active Pokémon.' },
               { label: 'Fill the Bench', text: 'You may put up to 5 more Basic Pokémon face down on your Bench.' },
               { label: 'Set out Prizes', text: 'Put the top 6 cards of your deck aside face down. These are your Prize cards.' },
-              { label: 'Flip a coin', text: 'The winner chooses who goes first. Then both players flip their Pokémon face up.' },
+              { label: 'Start', text: 'Both players flip their Pokémon face up, and the game begins.' },
             ],
           },
           {
@@ -94,9 +95,9 @@ export const CARD_LESSONS: Lesson[] = [
               { label: 'Stage 2', text: 'Evolves from a Stage 1 Pokémon.' },
             ],
           },
-          { kind: 'pokemon', id: 172, name: 'pichu', caption: 'Evolution works like the games: Pichu' },
-          { kind: 'pokemon', id: 25, name: 'pikachu', caption: 'then Pikachu' },
-          { kind: 'pokemon', id: 26, name: 'raichu', caption: 'then Raichu' },
+          { kind: 'pokemon', id: 4, name: 'charmander', caption: 'Basic: Charmander' },
+          { kind: 'pokemon', id: 5, name: 'charmeleon', caption: 'Stage 1: Charmeleon, evolves from Charmander' },
+          { kind: 'pokemon', id: 6, name: 'charizard', caption: 'Stage 2: Charizard, evolves from Charmeleon' },
         ],
       },
       {
@@ -104,7 +105,7 @@ export const CARD_LESSONS: Lesson[] = [
         blocks: [
           {
             kind: 'text',
-            text: 'Attacks need Energy. You attach Energy cards to your Pokémon, and each attack lists the Energy it needs. Basic Energy comes in types such as Grass, Fire, Water, Lightning, Psychic and Fighting.',
+            text: 'Attacks need Energy. You attach Energy cards to your Pokémon, and each attack lists the Energy it needs. The game has 11 types, including Grass, Fire, Water, Lightning, Psychic, Fighting, Darkness and Metal.',
           },
           {
             kind: 'tip',
@@ -195,7 +196,7 @@ export const CARD_LESSONS: Lesson[] = [
           },
           {
             kind: 'tip',
-            text: 'The player who goes first can’t attack on that first turn, and in current rules can’t play a Supporter then either.',
+            text: 'The player who goes first can’t attack on their first turn, and can’t play a Supporter card then either.',
           },
         ],
       },
@@ -256,9 +257,10 @@ export const CARD_LESSONS: Lesson[] = [
           },
           {
             kind: 'tip',
-            text: 'Apply Weakness first, then Resistance. Older cards may show different numbers, so always go by the card.',
+            text: 'Apply Weakness first, then Resistance, and only to the Active Pokémon, never to Benched ones. These are the usual numbers, so always go by the card.',
           },
-          { kind: 'pokemon', id: 6, name: 'charizard', caption: 'Fire Pokémon are often weak to Water in the card game, like in the games' },
+          { kind: 'pokemon', id: 909, name: 'fuecoco', caption: 'A Fire attacker, like Fuecoco,' },
+          { kind: 'pokemon', id: 906, name: 'sprigatito', caption: 'does double damage to Sprigatito, which is weak to Fire' },
         ],
       },
       {
@@ -352,11 +354,15 @@ export const CARD_LESSONS: Lesson[] = [
         blocks: [
           {
             kind: 'text',
-            text: 'Asleep, Confused and Paralyzed are shown by turning the card, so a Pokémon can only have one of those three at a time; a new one replaces the old. Burned and Poisoned use markers, so they can stack with anything.',
+            text: 'Asleep, Confused and Paralyzed are shown by turning the card, so a Pokémon can only have one of those three at a time; a new one replaces the old. Burned and Poisoned use markers instead, so they can be combined with the others, though never two of the same marker.',
+          },
+          {
+            kind: 'text',
+            text: 'Conditions take effect in Pokémon Checkup, a step between turns, in this order: Poisoned, Burned, Asleep, Paralyzed.',
           },
           {
             kind: 'tip',
-            text: 'Evolving or retreating the Pokémon clears every Special Condition on it.',
+            text: 'Evolving the Pokémon or moving it to the Bench clears every Special Condition on it.',
           },
         ],
       },
