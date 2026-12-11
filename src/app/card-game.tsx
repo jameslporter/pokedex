@@ -14,14 +14,26 @@ import { newGame, type GameState, type PlayerIndex } from '@/lib/cardGame/engine
 export default function CardGameScreen() {
   const [game, setGame] = useState<GameState | null>(null);
   const [decks, setDecks] = useState<[string, string]>(['fire', 'water']);
+  // Counts games so a new game (such as Sudden Death) starts with a fresh board.
+  const [gameNumber, setGameNumber] = useState(0);
+  const start = (suddenDeath = false) => {
+    setGame(newGame({ decks, suddenDeath }));
+    setGameNumber((n) => n + 1);
+  };
 
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: 'Card game' }} />
       {game ? (
-        <Game game={game} setGame={setGame} onQuit={() => setGame(null)} />
+        <Game
+          key={gameNumber}
+          game={game}
+          setGame={setGame}
+          onQuit={() => setGame(null)}
+          onSuddenDeath={() => start(true)}
+        />
       ) : (
-        <DeckPicker decks={decks} setDecks={setDecks} onStart={() => setGame(newGame({ decks }))} />
+        <DeckPicker decks={decks} setDecks={setDecks} onStart={() => start()} />
       )}
     </View>
   );
@@ -82,11 +94,12 @@ function DeckPicker({
 function Rules() {
   const lines = [
     'Goal: take all 6 of your Prize cards, Knock Out every Pokémon your opponent has in play, or win when your opponent can’t draw a card at the start of their turn.',
-    'Setup: you draw 7 cards. Put a Basic Pokémon face down as your Active Pokémon and up to 5 more on your Bench. A hand with no Basic Pokémon is shuffled back and redrawn, and your opponent draws an extra card.',
+    'Setup: you draw 7 cards. Put a Basic Pokémon face down as your Active Pokémon and up to 5 more on your Bench. A hand with no Basic Pokémon is shown, shuffled back and redrawn, and your opponent may draw an extra card for each one.',
     'Your turn: draw a card. Then, in any order: put Basic Pokémon on your Bench, evolve Pokémon, attach one Energy card, play Item cards, play one Supporter card, and retreat once. Attacking ends your turn.',
     'First turn: the player who goes first can’t attack or play a Supporter. Nobody can evolve on their first turn, or evolve a Pokémon the turn it came into play.',
     'Attacking: your Active Pokémon needs the Energy shown on the attack. Damage is doubled against a Weakness and reduced by 30 against a Resistance.',
     'Knock Outs: when a Pokémon’s damage reaches its HP, it goes to the discard pile and the other player takes a Prize card. Then its owner picks a new Active Pokémon from their Bench.',
+    'Both win at once: whoever won in more ways wins. If it’s even, play Sudden Death, a new game with 1 Prize card each.',
     'Special Conditions: Asleep and Paralyzed Pokémon can’t attack or retreat. Confused Pokémon flip a coin to attack and hurt themselves on tails. Poisoned and Burned Pokémon take damage between turns. Retreating or evolving cures them.',
   ];
   return (

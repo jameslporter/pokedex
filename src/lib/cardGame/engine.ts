@@ -21,6 +21,7 @@ import {
 
 export const HAND_SIZE = 7;
 export const PRIZE_COUNT = 6;
+export const SUDDEN_DEATH_PRIZES = 1;
 export const BENCH_SIZE = 5;
 export const CONFUSION_DAMAGE = 30;
 export const POISON_DAMAGE = 10;
@@ -50,6 +51,7 @@ export type PlayerState = {
   active: InPlayPokemon | null;
   bench: InPlayPokemon[];
   mulligans: number;
+  extraDraws: number; // cards this player may still draw because the other player took more mulligans
   setupDone: boolean;
 };
 
@@ -66,7 +68,9 @@ export type GameState = {
   supporterPlayed: boolean;
   retreated: boolean;
   promoting: PlayerIndex[]; // players who must pick a new Active Pokémon
-  winner: PlayerIndex | 'draw' | null;
+  // 'suddenDeath' when both players won at once in the same number of ways.
+  winner: PlayerIndex | 'suddenDeath' | null;
+  suddenDeath: boolean; // this game is a Sudden Death game (1 Prize card each)
   winReason: string | null;
   seed: number;
   log: string[];
@@ -77,6 +81,7 @@ export type Action =
   | { type: 'bench'; uid: string }
   | { type: 'returnToHand'; uid: string }
   | { type: 'finishSetup' }
+  | { type: 'mulliganDraw' }
   | { type: 'evolve'; uid: string; target: string }
   | { type: 'attach'; uid: string; target: string }
   | { type: 'trainer'; uid: string; target?: string }
@@ -131,7 +136,12 @@ function log(d: GameState, text: string) {
 
 // ---------- Setting up ----------
 
-export function newGame(options: { decks: [string, string]; names?: [string, string]; seed?: number }): GameState {
+export function newGame(options: {
+  decks: [string, string];
+  names?: [string, string];
+  seed?: number;
+  suddenDeath?: boolean;
+}): GameState {
   const names = options.names ?? ['Player 1', 'Player 2'];
   const d: GameState = {
     cards: {},
@@ -146,6 +156,7 @@ export function newGame(options: { decks: [string, string]; names?: [string, str
     promoting: [],
     winner: null,
     winReason: null,
+    suddenDeath: options.suddenDeath ?? false,
     seed: (options.seed ?? Math.floor(Math.random() * 2 ** 31)) | 0,
     log: [],
   };
@@ -179,21 +190,17 @@ export function newGame(options: { decks: [string, string]; names?: [string, str
       shuffle(d, player.deck);
     }
   }
-  // The other player draws a card for each mulligan.
+  // A player may draw up to 1 card for each mulligan the other player took beyond their own.
   d.players.forEach((player, i) => {
-    const extra = d.players[other(i as PlayerIndex)].mulligans;
-    if (extra > 0) {
-      player.hand.push(...player.deck.splice(0, extra));
-      log(d, `${player.name} draws ${extra} extra card${extra > 1 ? 's' : ''} for the mulligan.`);
-    }
-    player.prizes = player.deck.splice(0, PRIZE_COUNT);
+    player.extraDraws = Math.max(0, d.players[other(i as PlayerIndex)].mulligans - player.mulligans);
+    player.prizes = player.deck.splice(0, d.suddenDeath ? SUDDEN_DEATH_PRIZES : PRIZE_COUNT);
   });
   log(d, `${d.players[d.current].name}: choose your Active Pokémon and Bench.`);
   return d;
 }
 
 function newPlayer(name: string, deckId: string): PlayerState {
-  return { name, deckId, deck: [], hand: [], discard: [], prizes: [], active: null, bench: [], mulligans: 0, setupDone: false };
+  return { name, deckId, deck: [], hand: [], discard: [], prizes: [], active: null, bench: [], mulligans: 0, extraDraws: 0, setupDone: false };
 }
 
 function newInPlay(uid: string, turn: number): InPlayPokemon {
@@ -405,10 +412,19 @@ export function apply(state: GameState, action: Action): GameState {
       player.hand.push(action.uid);
       return d;
     }
+    case 'mulliganDraw': {
+      requirePhase('setup');
+      if (player.extraDraws <= 0 || player.deck.length === 0) throw new IllegalMove('You have no extra cards to draw.');
+      player.extraDraws--;
+      draw(d, player, 1);
+      log(d, `${player.name} draws an extra card for the other player’s mulligan.`);
+      return d;
+    }
     case 'finishSetup': {
       requirePhase('setup');
       if (!player.active) throw new IllegalMove('Choose an Active Pokémon first.');
       player.setupDone = true;
+      player.extraDraws = 0;
       const next = d.players[other(d.current)];
       if (!next.setupDone) {
         d.current = other(d.current);
@@ -718,11 +734,16 @@ function checkup(d: GameState) {
   }
 }
 
+// Knocks Out every Pokémon whose damage has reached its HP, hands out Prize cards,
+// and checks the two ways to win that a Knock Out can bring.
 function knockOuts(d: GameState) {
-  const winners = new Set<PlayerIndex>();
+  // How many ways each player has just won: took their last Prize card, and/or
+  // the other player has no Pokémon left to make Active.
+  const ways: [number, number] = [0, 0];
   for (const owner of [0, 1] as PlayerIndex[]) {
     const player = d.players[owner];
     const taker = d.players[other(owner)];
+    let tookPrize = false;
     for (const mon of allInPlay(player)) {
       const card = pokemonOf(d, mon);
       if (mon.damage < card.hp) continue;
@@ -733,31 +754,34 @@ function knockOuts(d: GameState) {
       const prize = taker.prizes.shift();
       if (prize) {
         taker.hand.push(prize);
+        tookPrize = true;
         log(d, `${taker.name} takes a Prize card (${taker.prizes.length} left).`);
       }
-      if (taker.prizes.length === 0) winners.add(other(owner));
     }
+    if (tookPrize && taker.prizes.length === 0) ways[other(owner)]++;
     if (!player.active) {
-      if (player.bench.length === 0) winners.add(other(owner));
+      if (player.bench.length === 0) ways[other(owner)]++;
       else if (!d.promoting.includes(owner)) d.promoting.push(owner);
     }
   }
-  if (winners.size === 2) {
+  if (ways[0] === 0 && ways[1] === 0) return;
+  if (ways[0] === ways[1]) {
+    // Both won at once, each the same number of ways: play Sudden Death.
     d.phase = 'over';
-    d.winner = 'draw';
-    d.winReason = 'Both players won at the same moment.';
-    log(d, 'The game is a draw.');
-  } else if (winners.size === 1) {
-    const [w] = winners;
-    const loser = d.players[other(w)];
-    win(
-      d,
-      w,
-      d.players[w].prizes.length === 0
-        ? `${d.players[w].name} took all their Prize cards.`
-        : `${loser.name} has no Pokémon left in play.`
-    );
+    d.winner = 'suddenDeath';
+    d.winReason = 'Both players won at the same moment, so it goes to Sudden Death: a new game with 1 Prize card each.';
+    d.promoting = [];
+    log(d, 'Both players won at the same moment. Sudden Death!');
+    return;
   }
+  // Winning both ways beats winning one way.
+  const w: PlayerIndex = ways[0] > ways[1] ? 0 : 1;
+  const loser = d.players[other(w)];
+  const reasons = [
+    d.players[w].prizes.length === 0 ? `${d.players[w].name} took all their Prize cards.` : null,
+    !loser.active && loser.bench.length === 0 ? `${loser.name} has no Pokémon left in play.` : null,
+  ].filter(Boolean);
+  win(d, w, reasons.join(' '));
 }
 
 function win(d: GameState, winner: PlayerIndex, reason: string) {

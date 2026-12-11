@@ -29,12 +29,14 @@ export function Game({
   game,
   setGame,
   onQuit,
+  onSuddenDeath,
   initialViewer = null,
   initialSelection = null,
 }: {
   game: GameState;
   setGame: (g: GameState) => void;
   onQuit: () => void;
+  onSuddenDeath: () => void;
   // For tests: start with this player's view showing and this card selected.
   initialViewer?: PlayerIndex | null;
   initialSelection?: Selection;
@@ -89,10 +91,14 @@ export function Game({
       {game.phase === 'over' ? (
         <View style={styles.banner}>
           <Text style={styles.title}>
-            {game.winner === 'draw' ? 'It’s a draw' : `${game.players[game.winner!].name} wins!`}
+            {game.winner === 'suddenDeath' ? 'Sudden Death!' : `${game.players[game.winner!].name} wins!`}
           </Text>
           <Text style={styles.body}>{game.winReason}</Text>
-          <Button label="New game" primary onPress={onQuit} />
+          {game.winner === 'suddenDeath' ? (
+            <Button label="Play Sudden Death" primary onPress={onSuddenDeath} />
+          ) : (
+            <Button label="New game" primary onPress={onQuit} />
+          )}
         </View>
       ) : null}
 
@@ -200,7 +206,7 @@ function TurnBar({ game }: { game: GameState }) {
   return (
     <View style={styles.turnBarWrap}>
       <Text style={styles.turnBar}>
-        Turn {game.turn} · {game.players[game.current].name}
+        {game.suddenDeath ? 'Sudden Death · ' : ''}Turn {game.turn} · {game.players[game.current].name}
       </Text>
       {game.phase === 'play' ? <Text style={styles.turnFlags}>{flags.join(' · ')}</Text> : null}
     </View>
@@ -291,6 +297,13 @@ function ActionPanel({
       ))}
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
 
+      {game.phase === 'setup' && mine.extraDraws > 0 ? (
+        <Button
+          label={`Draw an extra card (${mine.extraDraws} left)`}
+          note="The other player took more mulligans, so you may draw these before you finish."
+          onPress={() => act({ type: 'mulliganDraw' })}
+        />
+      ) : null}
       {game.phase === 'setup' && mine.active ? (
         <Button label="Done" primary onPress={() => act({ type: 'finishSetup' })} />
       ) : null}
