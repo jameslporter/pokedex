@@ -33,7 +33,7 @@ const CHART: Record<string, { double?: string[]; half?: string[]; none?: string[
 
 export const ATTACK_TYPES = Object.keys(CHART);
 
-function multiplier(attack: string, defend: string): number {
+export function multiplier(attack: string, defend: string): number {
   const row = CHART[attack];
   if (row.none?.includes(defend)) return 0;
   if (row.double?.includes(defend)) return 2;
@@ -43,12 +43,17 @@ function multiplier(attack: string, defend: string): number {
 
 export type Matchup = { type: string; multiplier: number };
 
+// Total multiplier against a Pokémon with one or two types (the two multiply together).
+export function multiplierAgainst(attack: string, types: string[]): number {
+  return types.reduce((m, defend) => m * multiplier(attack, defend), 1);
+}
+
 // How much damage each attacking type does to a Pokémon with these types,
 // leaving out the neutral (1×) ones. Strongest first within each group.
 export function defensiveMatchups(types: string[]) {
   const all: Matchup[] = ATTACK_TYPES.map((attack) => ({
     type: attack,
-    multiplier: types.reduce((m, defend) => m * multiplier(attack, defend), 1),
+    multiplier: multiplierAgainst(attack, types),
   }));
   const byStrength = (a: Matchup, b: Matchup) => b.multiplier - a.multiplier;
   return {
