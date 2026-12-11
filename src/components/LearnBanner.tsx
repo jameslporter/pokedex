@@ -15,7 +15,7 @@ export default function LearnBanner({ width }: { width: number }) {
     ? 'All lessons done. Revisit any time.'
     : done > 0
       ? `${done} of ${LESSONS.length} lessons done`
-      : 'Learn how the games work in a few short lessons';
+      : 'Learn the games and the card game in short lessons';
 
   return (
     <Link href="/learn" asChild>
