@@ -1,6 +1,8 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 
+import CardGameHeaderLink from '@/components/CardGameHeaderLink';
 import FavoritesHeaderLink from '@/components/FavoritesHeaderLink';
 
 export default function RootLayout() {
@@ -16,7 +18,15 @@ export default function RootLayout() {
       >
         <Stack.Screen
           name="index"
-          options={{ title: 'Pokédex', headerRight: () => <FavoritesHeaderLink /> }}
+          options={{
+            title: 'Pokédex',
+            headerRight: () => (
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <CardGameHeaderLink />
+                <FavoritesHeaderLink />
+              </View>
+            ),
+          }}
         />
         <Stack.Screen name="favorites" options={{ title: 'Favorites' }} />
         <Stack.Screen name="pokemon/[id]" options={{ title: '' }} />
