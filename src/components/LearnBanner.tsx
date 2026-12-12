@@ -17,9 +17,11 @@ export default function LearnBanner({ width }: { width: number }) {
       ? `${done} of ${LESSONS.length} lessons done`
       : 'Learn the games and the card game in short lessons';
 
+  // Link's asChild passes this style to an element on web, which can't take a
+  // style array, so it's flattened into one object.
   return (
     <Link href="/learn" asChild>
-      <Pressable style={[styles.link, { width }]} accessibilityLabel={`${title}. ${subtitle}`}>
+      <Pressable style={StyleSheet.flatten([styles.link, { width }])} accessibilityLabel={`${title}. ${subtitle}`}>
         {({ pressed }) => (
           <View style={[styles.banner, pressed && styles.pressed]}>
             <Text style={styles.icon}>🎓</Text>
