@@ -92,20 +92,40 @@ function Lesson({ lesson, index, track, next }: NonNullable<ReturnType<typeof fi
           label={blocked ? 'Answer to continue' : isLast ? 'Finish lesson' : 'Next'}
           disabled={blocked}
           onPress={onNext}
+          grow
         />
       </View>
     </View>
   );
 }
 
-function PrimaryButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+// grow: fill the footer row's spare width. Left off on the finished screen, where
+// the buttons sit in a column and growing would stretch the button down the screen.
+function PrimaryButton({
+  label,
+  onPress,
+  disabled,
+  grow,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  grow?: boolean;
+}) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.button, styles.primary, styles.link, disabled && styles.disabled, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.button,
+        styles.primary,
+        grow && styles.grow,
+        styles.link,
+        disabled && styles.disabled,
+        pressed && styles.pressed,
+      ]}
     >
       <Text style={styles.primaryText}>{label}</Text>
     </Pressable>
@@ -166,7 +186,8 @@ const styles = StyleSheet.create({
   },
   link: Platform.select({ web: { cursor: 'pointer' }, default: {} }),
   button: { paddingHorizontal: 20, paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
-  primary: { backgroundColor: '#e3350d', flexGrow: 1, maxWidth: 320 },
+  primary: { backgroundColor: '#e3350d', minWidth: 200, maxWidth: 320 },
+  grow: { flexGrow: 1 },
   primaryText: { color: '#fff', fontSize: 17, fontWeight: '700' },
   secondary: { backgroundColor: '#f2f2f7' },
   secondaryText: { color: '#1c1c1e', fontSize: 17, fontWeight: '600' },
